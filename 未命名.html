@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>观鸟日记 - 发现自然之美</title>
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#165DFF',
+            secondary: '#36B37E',
+            accent: '#FF5630',
+            neutral: {
+              100: '#F5F7FA',
+              200: '#E4E9F2',
+              300: '#C9CDD4',
+              400: '#86909C',
+              500: '#4E5969',
+              600: '#1D2129',
+              700: '#0A0C10',
+            }
+          },
+          fontFamily: {
+            inter: ['Inter', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+      .text-shadow {
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+      }
+    }
+  </style>
+</head>
+
+<body class="font-inter bg-neutral-100 text-neutral-600 min-h-screen flex flex-col">
+  <!-- 导航栏 -->
+  <header class="fixed top-0 left-0 right-0 bg-white bg-opacity-95 shadow-sm z-50 transition-all duration-300" id="navbar">
+    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="#" class="flex items-center space-x-2">
+        <i class="fa fa-dove text-primary text-2xl"></i>
+        <span class="text-xl font-bold text-neutral-700">观鸟日记</span>
+      </a>
+      
+      <!-- 桌面端菜单 -->
+      <nav class="hidden md:flex items-center space-x-8">
+        <a href="#birdwatching" class="nav-link font-medium text-neutral-500 hover:text-primary transition-colors">观鸟</a>
+        <a href="#bird-library" class="nav-link font-medium text-neutral-500 hover:text-primary transition-colors">鸟库</a>
+        <a href="#activities" class="nav-link font-medium text-neutral-500 hover:text-primary transition-colors">活动</a>
+        <a href="#profile" class="nav-link font-medium text-neutral-500 hover:text-primary transition-colors">我的</a>
+      </nav>
+      
+      <!-- 移动端菜单按钮 -->
+      <button id="menu-toggle" class="md:hidden text-neutral-700 focus:outline-none">
+        <i class="fa fa-bars text-xl"></i>
+      </button>
+    </div>
+    
+    <!-- 移动端菜单 -->
+    <div id="mobile-menu" class="md:hidden bg-white shadow-md rounded-b-lg overflow-hidden transition-all duration-300 h-0">
+      <nav class="px-4 py-2 space-y-3">
+        <a href="#birdwatching" class="block py-2 font-medium text-neutral-500 hover:text-primary transition-colors">观鸟</a>
+        <a href="#bird-library" class="block py-2 font-medium text-neutral-500 hover:text-primary transition-colors">鸟库</a>
+        <a href="#activities" class="block py-2 font-medium text-neutral-500 hover:text-primary transition-colors">活动</a>
+        <a href="#profile" class="block py-2 font-medium text-neutral-500 hover:text-primary transition-colors">我的</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="flex-grow pt-16 pb-20">
+    <!-- 观鸟板块 -->
+    <section id="birdwatching" class="py-12 bg-gradient-to-b from-white to-neutral-100">
+      <div class="container mx-auto px-4">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-8">
+          <div>
+            <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-neutral-700 mb-2">观鸟记录</h2>
+            <p class="text-neutral-500">记录你的每一次观鸟体验</p>
+          </div>
+          <button class="mt-4 md:mt-0 bg-primary hover:bg-primary/90 text-white font-medium py-2 px-4 rounded-lg shadow-md hover:shadow-lg transition-all flex items-center">
+            <i class="fa fa-plus mr-2"></i>
+            <span>添加记录</span>
+          </button>
+        </div>
+        
+        <!-- 观鸟热图 -->
+        <div class="bg-white rounded-xl shadow-md p-4 md:p-6 mb-8">
+          <h3 class="text-lg font-semibold text-neutral-700 mb-4">观鸟热点地图</h3>
+          <div class="relative h-64 md:h-80 bg-neutral-200 rounded-lg overflow-hidden">
+            <img src="https://picsum.photos/id/10/800/400" alt="观鸟热点地图" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-black bg-opacity-20 flex items-center justify-center">
+              <button class="bg-white text-primary font-medium py-2 px-4 rounded-lg shadow-md hover:shadow-lg transition-all flex items-center">
+                <i class="fa fa-map-marker mr-2"></i>
+                <span>查看附近观鸟点</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 最近记录 -->
+        <div class="mb-8">
+          <h3 class="text-lg font-semibold text-neutral-700 mb-4">最近观鸟记录</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- 记录卡片 1 -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden card-hover">
+              <div class="h-48 overflow-hidden">
+                <img src="https://picsum.photos/id/65/500/300" alt="红嘴蓝鹊" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+              </div>
+              <div class="p-4">
+                <div class="flex justify-between items-start mb-2">
+                  <h4 class="font-semibold text-neutral-700">红嘴蓝鹊</h4>
+                  <span class="bg-primary/10 text-primary text-xs font-medium px-2 py-1 rounded-full">常见</span>
+                </div>
+                <p class="text-sm text-neutral-500 mb-3">今天上午在城市公园观察到</p>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center">
+                    <i class="fa fa-calendar-o text-neutral-400 mr-1"></i>
+                    <span class="text-xs text-neutral-500">2023-05-15</span>
+                  </div>
+                  <button class="text-primary hover:text-primary/80 transition-colors">
+                    <i class="fa fa-ellipsis-h"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- 记录卡片 2 -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden card-hover">
+              <div class="h-48 overflow-hidden">
+                <img src="https://picsum.photos/id/62/500/300" alt="啄木鸟" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+              </div>
+              <div class="p-4">
+                <div class="flex justify-between items-start mb-2">
+                  <h4 class="font-semibold text-neutral-700">啄木鸟</h4>
+                  <span class="bg-secondary/10 text-secondary text-xs font-medium px-2 py-1 rounded-full">易见</span>
+                </div>
+                <p class="text-sm text-neutral-500 mb-3">昨天在森林公园听到啄木声</p>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center">
+                    <i class="fa fa-calendar-o text-neutral-400 mr-1"></i>
+                    <span class="text-xs text-neutral-500">2023-05-14</span>
+                  </div>
+                  <button class="text-primary hover:text-primary/80 transition-colors">
+                    <i class="fa fa-ellipsis-h"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- 记录卡片 3 -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden card-hover">
+              <div class="h-48 overflow-hidden">
+                <img src="https://picsum.photos/id/96/500/300" alt="戴胜" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+              </div>
+              <div class="p-4">
+                <div class="flex justify-between items-start mb-2">
+                  <h4 class="font-semibold text-neutral-700">戴胜</h4>
+                  <span class="bg-accent/10 text-accent text-xs font-medium px-2 py-1 rounded-full">罕见</span>
+                </div>
+                <p class="text-sm text-neutral-500 mb-3">上周在郊区农田发现</p>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center">
+                    <i class="fa fa-calendar-o text-neutral-400 mr-1"></i>
+                    <span class="text-xs text-neutral-500">2023-05-08</span>
+                  </div>
+                  <button class="text-primary hover:text-primary/80 transition-colors">
+                    <i class="fa fa-ellipsis-h"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mt-6 text-center">
+            <button class="text-primary hover:text-primary/80 font-medium flex items-center mx-auto">
+              <span>查看更多记录</span>
+              <i class="fa fa-angle-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- 鸟库板块 -->
+    <section id="bird-library" class="py-12 bg-white">
+      <div class="container mx-auto px-4">
+        <div class="text-center mb-10">
+          <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-neutral-700 mb-3">鸟类图鉴</h2>
+          <p class="text-neutral-500 max-w-2xl mx-auto">探索丰富多彩的鸟类世界，了解它们的习性与特征</p>
+        </div>
+        
+        <!-- 搜索与分类 -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+          <div class="relative flex-grow max-w-md">
+            <input type="text" placeholder="搜索鸟类名称..." class="w-full pl-10 pr-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all">
+            <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400"></i>
+          </div>
+          
+          <div class="flex flex-wrap gap-2">
+            <button class="bg-primary text-white text-sm font-medium py-2 px-4 rounded-lg">全部</button>
+            <button class="bg-neutral-100 hover:bg-neutral-200 text-neutral-600 text-sm font-medium py-2 px-4 rounded-lg transition-colors">鸣禽</button>
+            <button class="bg-neutral-100 hover:bg-neutral-200 text-neutral-600 text-sm font-medium py-2 px-4 rounded-lg transition-colors">猛禽</button>
+            <button class="bg-neutral-100 hover:bg-neutral-200 text-neutral-600 text-sm font-medium py-2 px-4 rounded-lg transition-colors">水鸟</button>
+          </div>
+        </div>
+        
+        <!-- 鸟类卡片网格 -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
+          <!-- 鸟类卡片 1 -->
+          <div class="bg-neutral-100 rounded-lg overflow-hidden card-hover group">
+            <div class="h-36 overflow-hidden">
+              <img src="https://picsum.photos/id/65/300/200" alt="黄鹂" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+            </div>
+            <div class="p-3">
+              <h4 class="font-medium text-neutral-700 truncate">黄鹂</h4>
+              <p class="text-xs text-neutral-500 mt-1">鸣禽 | 色彩鲜艳</p>
+            </div>
+          </div>
+          
+          <!-- 鸟类卡片 2 -->
+          <div class="bg-neutral-100 rounded-lg overflow-hidden card-hover group">
+            <div class="h-36 overflow-hidden">
+              <img src="https://picsum.photos/id/62/300/200" alt="啄木鸟" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+            </div>
+            <div class="p-3">
+              <h4 class="font-medium text-neutral-700 truncate">啄木鸟</h4>
+              <p class="text-xs text-neutral-500 mt-1">攀禽 | 森林医生</p>
+            </div>
+          </div>
+          
+          <!-- 鸟类卡片 3 -->
+          <div class="bg-neutral-100 rounded-lg overflow-hidden card-hover group">
+            <div class="h-36 overflow-hidden">
+              <img src="https://picsum.photos/id/96/300/200" alt="戴胜" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+            </div>
+            <div class="p-3">
+              <h4 class="font-medium text-neutral-700 truncate">戴胜</h4>
+              <p class="text-xs text-neutral-500 mt-1">佛法僧目 | 以色列国鸟</p>
+            </div>
+          </div>
+          
+          <!-- 鸟类卡片 4 -->
+          <div class="bg-neutral-100 rounded-lg overflow-hidden card-hover group">
+            <div class="h-36 overflow-hidden">
+              <img src="https://picsum.photos/id/26/300/200" alt="麻雀" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+            </div>
+            <div class="p-3">
+              <h4 class="font-medium text-neutral-700 truncate">麻雀</h4>
+              <p class="text-xs text-neutral-500 mt-1">鸣禽 | 城市常见</p>
+            </div>
+          </div>
+          
+          <!-- 鸟类卡片 5 -->
+          <div class="bg-neutral-100 rounded-lg overflow-hidden card-hover group">
+            <div class="h-36 overflow-hidden">
+              <img src="https://picsum.photos/id/54/300/200" alt="画眉" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+            </div>
+            <div class="p-3">
+              <h4 class="font-medium text-neutral-700 truncate">画眉</h4>
+              <p class="text-xs text-neutral-500 mt-1">鸣禽 | 叫声悦耳</p>
+            </div>
+          </div>
+          
+          <!-- 鸟类卡片 6 -->
+          <div class="bg-neutral-100 rounded-lg overflow-hidden card-hover group">
+            <div class="h-36 overflow-hidden">
+              <img src="https://picsum.photos/id/65/300/200" alt="红嘴蓝鹊" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+            </div>
+            <div class="p-3">
+              <h4 class="font-medium text-neutral-700 truncate">红嘴蓝鹊</h4>
+              <p class="text-xs text-neutral-500 mt-1">鸦科 | 色彩艳丽</p>
+            </div>
+          </div>
+          
+          <!-- 鸟类卡片 7 -->
+          <div class="bg-neutral-100 rounded-lg overflow-hidden card-hover group">
+            <div class="h-36 overflow-hidden">
+              <img src="https://picsum.photos/id/100/300/200" alt="白鹭" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+            </div>
+            <div class="p-3">
+              <h4 class="font-medium text-neutral-700 truncate">白鹭</h4>
+              <p class="text-xs text-neutral-500 mt-1">涉禽 | 湿地鸟类</p>
+            </div>
+          </div>
+          
+          <!-- 鸟类卡片 8 -->
+          <div class="bg-neutral-100 rounded-lg overflow-hidden card-hover group">
+            <div class="h-36 overflow-hidden">
+              <img src="https://picsum.photos/id/104/300/200" alt="杜鹃" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+            </div>
+            <div class="p-3">
+              <h4 class="font-medium text-neutral-700 truncate">杜鹃</h4>
+              <p class="text-xs text-neutral-500 mt-1">鸣禽 | 布谷鸟</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 查看更多按钮 -->
+        <div class="mt-10 text-center">
+          <button class="bg-white border border-neutral-200 hover:bg-neutral-50 text-neutral-600 font-medium py-2 px-6 rounded-lg transition-colors">
+            查看更多鸟类 <i class="fa fa-angle-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+    
+    <!-- 活动板块 -->
+    <section id="activities" class="py-12 bg-neutral-50">
+      <div class="container mx-auto px-4">
+        <div class="text-center mb-10">
+          <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-neutral-700 mb-3">观鸟活动</h2>
+          <p class="text-neutral-500 max-w-2xl mx-auto">参与线下观鸟活动，结识同好，共同探索自然</p>
+        </div>
+        
+        <!-- 活动列表 -->
+        <div class="space-y-6 md:space-y-8">
+          <!-- 活动卡片 1 -->
+          <div class="bg-white rounded-xl shadow-sm overflow-hidden flex flex-col md:flex-row card-hover">
+            <div class="md:w-1/3 h-48 md:h-auto overflow-hidden">
+              <img src="https://picsum.photos/id/105/500/300" alt="春季观鸟大赛" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105">
+            </div>
+            <div class="p-5 md:p-6 md:w-2/3">
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="bg-primary/10 text-primary text-xs font-medium px-2 py-1 rounded-full">热门</span>
+                <span class="bg-neutral-100 text-neutral-600 text-xs font-medium px-2 py-1 rounded-full">比赛</span>
+              </div>
+              <h3 class="text-xl font-semibold text-neutral-700 mb-2">春季观鸟大赛</h3>
+              <p class="text-neutral-500 mb-4">参与一年一度的观鸟大赛，记录你发现的鸟类种类，赢取丰厚奖品。</p>
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center">
+                  <i class="fa fa-calendar text-neutral-400 mr-2"></i>
+                  <span class="text-sm text-neutral-600">2023-06-10 至 2023-06-11</span>
+                </div>
+                <div class="flex items-center">
+                  <i class="fa fa-map-marker text-neutral-400 mr-2"></i>
+                  <span class="text-sm text-neutral-600">城市国家森林公园</span>
+                </div>
+                <button class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-4 rounded-lg shadow-sm transition-colors">
+                  立即报名
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 活动卡片 2 -->
+          <div class="bg-white rounded-xl shadow-sm overflow-hidden flex flex-col md:flex-row card-hover">
+            <div class="md:w-1/3 h-48 md:h-auto overflow-hidden">
+              <img src="https://picsum.photos/id/15/500/300" alt="鸟类摄影 workshop" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105">
+            </div>
+            <div class="p-5 md:p-6 md:w-2/3">
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="bg-secondary/10 text-secondary text-xs font-medium px-2 py-1 rounded-full"> workshop</span>
+                <span class="bg-neutral-100 text-neutral-600 text-xs font-medium px-2 py-1 rounded-full">摄影</span>
+              </div>
+              <h3 class="text-xl font-semibold text-neutral-700 mb-2">鸟类摄影 workshop</h3>
+              <p class="text-neutral-500 mb-4">学习如何拍摄出专业级的鸟类照片，由资深野生动物摄影师亲自指导。</p>
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center">
+                  <i class="fa fa-calendar text-neutral-400 mr-2"></i>
+                  <span class="text-sm text-neutral-600">2023-05-28</span>
+                </div>
+                <div class="flex items-center">
+                  <i class="fa fa-map-marker text-neutral-400 mr-2"></i>
+                  <span class="text-sm text-neutral-600">湿地自然保护区</span>
+                </div>
+                <button class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-4 rounded-lg shadow-sm transition-colors">
+                  立即报名
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 活动卡片 3 -->
+          <div class="bg-white rounded-xl shadow-sm overflow-hidden flex flex-col md:flex-row card-hover">
+            <div class="md:w-1/3 h-48 md:h-auto overflow-hidden">
+              <img src="https://picsum.photos/id/104/500/300" alt="青少年观鸟夏令营" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105">
+            </div>
+            <div class="p-5 md:p-6 md:w-2/3">
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="bg-accent/10 text-accent text-xs font-medium px-2 py-1 rounded-full">教育</span>
+                <span class="bg-neutral-100 text-neutral-600 text-xs font-medium px-2 py-1 rounded-full">青少年</span>
+              </div>
+              <h3 class="text-xl font-semibold text-neutral-700 mb-2">青少年观鸟夏令营</h3>
+              <p class="text-neutral-500 mb-4">为期五天的观鸟夏令营，让孩子们亲近自然，了解鸟类知识，培养环保意识。</p>
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center">
+                  <i class="fa fa-calendar text-neutral-400 mr-2"></i>
+                  <span class="text-sm text-neutral-600">2023-07-01 至 2023-07-05</span>
+                </div>
+                <div class="flex items-center">
+                  <i class="fa fa-map-marker text-neutral-400 mr-2"></i>
+                  <span class="text-sm text-neutral-600">自然教育基地</span>
+                </div>
+                <button class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-4 rounded-lg shadow-sm transition-colors">
+                  立即报名
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 活动日历 -->
+        <div class="mt-12 bg-white rounded-xl shadow-sm p-6">
+          <h3 class="text-lg font-semibold text-neutral-700 mb-4">活动日历</h3>
+          <div class="grid grid-cols-7 gap-1 text-center">
+            <!-- 星期标题 -->
+            <div class="text-xs font-medium text-neutral-500 py-2">日</div>
+            <div class="text-xs font-medium text-neutral-500 py-2">一</div>
+            <div class="text-xs font-medium text-neutral-500 py-2">二</div>
+            <div class="text-xs font-medium text-neutral-500 py-2">三</div>
+            <div class="text-xs font-medium text-neutral-500 py-2">四</div>
+            <div class="text-xs font-medium text-neutral-500 py-2">五</div>
+            <div class="text-xs font-medium text-neutral-500 py-2">六</div>
+            
+            <!-- 日期格子 -->
+            <div class="py-2 text-neutral-400">23</div>
+            <div class="py-2 text-neutral-400">24</div>
+            <div class="py-2 text-neutral-400">25</div>
+            <div class="py-2 text-neutral-400">26</div>
+            <div class="py-2">27</div>
+            <div class="py-2">28</div>
+            <div class="py-2">29</div>
+            
+            <div class="py-2">30</div>
+            <div class="py-2">1</div>
+            <div class="py-2">2</div>
+            <div class="py-2">3</div>
+            <div class="py-2">4</div>
+            <div class="py-2">5</div>
+            <div class="py-2">6</div>
+            
+            <div class="py-2">7</div>
+            <div class="py-2">8</div>
+            <div class="py-2">9</div>
+            <div class="py-2 relative group">
+              10
+              <span class="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-primary rounded-full"></span>
+              <div class="hidden group-hover:block absolute left-1/2 transform -translate-x-1/2 bottom-full mb-1 w-32 bg-white shadow-lg rounded-md p-2 text-xs z-10">
+                <p class="font-medium text-primary">春季观鸟大赛</p>
+                <p class="text-neutral-500">全天 · 城市国家森林公园</p>
+              </div>
+            </div>
+            <div class="py-2 relative group">
+              11
+              <span class="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-primary rounded-full"></span>
+              <div class="hidden group-hover:block absolute left-1/2 transform -translate-x-1/2 bottom-full mb-1 w-32 bg-white shadow-lg rounded-md p-2 text-xs z-10">
+                <p class="font-medium text-primary">春季观鸟大赛</p>
+                <p class="text-neutral-500">全天 · 城市国家森林公园</p>
+              </div>
+            </div>
+            <div class="py-2">12</div>
+            <div class="py-2">13</div>
+            
+            <!-- 更多日期... -->
+            <div class="py-2">14</div>
+            <div class="py-2">15</div>
+            <div class="py-2">16</div>
+            <div class="py-2">17</div>
+            <div class="py-2">18</div>
+            <div class="py-2">19</div>
+            <div class="py-2">20</div>
+            
+            <div class="py-2">21</div>
+            <div class="py-2">22</div>
+            <div class="py-2">23</div>
+            <div class="py-2">24</div>
+            <div class="py-2">25</div>
+            <div class="py-2">26</div>
+            <div class="py-2 relative group">
+              27
+              <span class="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-secondary rounded-full"></span>
+              <div class="hidden group-hover:block absolute left-1/2 transform -translate-x-1/2 bottom-full mb-1 w-32 bg-white shadow-lg rounded-md p-2 text-xs z-10">
+                <p class="font-medium text-secondary">鸟类摄影 workshop</p>
+                <p class="text-neutral-500">全天 · 湿地自然保护区</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- 我的板块 -->
+    <section id="profile" class="py-12 bg-white">
+      <div class="container mx-auto px-4">
+        <div class="flex flex-col md:flex-row gap-8">
+          <!-- 个人信息侧边栏 -->
+          <div class="md:w-1/3 lg:w-1/4">
+            <div class="bg-neutral-50 rounded-xl p-6 sticky top-24">
+              <div class="text-center mb-6">
+                <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-4 border-white shadow-md">
+                  <img src="https://picsum.photos/id/64/200/200" alt="用户头像" class="w-full h-full object-cover">
+                </div>
+                <h3 class="text-xl font-bold text-neutral-700">观鸟爱好者</h3>
+                <p class="text-neutral-500 text-sm">加入于 2022-03-15</p>
+              </div>
+              
+              <!-- 统计数据 -->
+              <div class="grid grid-cols-3 gap-2 mb-6">
+                <div class="text-center">
+                  <div class="text-2xl font-bold text-primary">24</div>
+                  <div class="text-xs text-neutral-500">观鸟记录</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-2xl font-bold text-primary">86</div>
+                  <div class="text-xs text-neutral-500">鸟类种类</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-2xl font-bold text-primary">5</div>
+                  <div class="text-xs text-neutral-500">参与活动</div>
+                </div>
+              </div>
+              
+              <!-- 导航菜单 -->
+              <nav class="space-y-1">
+                <a href="#" class="flex items-center px-4 py-3 bg-primary/10 text-primary rounded-lg font-medium">
+                  <i class="fa fa-user-o w-6"></i>
+                  <span>个人资料</span>
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 hover:bg-neutral-100 text-neutral-600 rounded-lg transition-colors">
+                  <i class="fa fa-book w-6"></i>
+                  <span>我的记录</span>
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 hover:bg-neutral-100 text-neutral-600 rounded-lg transition-colors">
+                  <i class="fa fa-calendar-check-o w-6"></i>
+                  <span>我的活动</span>
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 hover:bg-neutral-100 text-neutral-600 rounded-lg transition-colors">
+                  <i class="fa fa-cog w-6"></i>
+                  <span>设置</span>
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 hover:bg-neutral-100 text-neutral-600 rounded-lg transition-colors">
+                  <i class="fa fa-sign-out w-6"></i>
+                  <span>退出登录</span>
+                </a>
+              </nav>
+            </div>
+          </div>
+          
+          <!-- 个人资料主内容 -->
+          <div class="md:w-2/3 lg:w-3/4">
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+              <h3 class="text-xl font-semibold text-neutral-700 mb-4">个人资料</h3>
+              
+              <form class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label for="fullname" class="block text-sm font-medium text-neutral-700 mb-1">姓名</label>
+                    <input type="text" id="fullname" value="观鸟爱好者" class="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all">
+                  </div>
+                  <div>
+                    <label for="nickname" class="block text-sm font-medium text-neutral-700 mb-1">昵称</label>
+                    <input type="text" id="nickname" value="林间飞羽" class="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all">
+                  </div>
+                </div>
+                
+                <div>
+                  <label for="email" class="block text-sm font-medium text-neutral-700 mb-1">电子邮箱</label>
+                  <input type="email" id="email" value="birdwatcher@example.com" class="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all">
+                </div>
+                
+                <div>
+                  <label for="location" class="block text-sm font-medium text-neutral-700 mb-1">所在地区</label>
+                  <input type="text" id="location" value="北京市海淀区" class="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all">
+                </div>
+                
+                <div>
+                  <label for="bio" class="block text-sm font-medium text-neutral-700 mb-1">个人简介</label>
+                  <textarea id="bio" rows="3" class="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all">热爱自然，喜欢观鸟，希望能记录下每一次与飞羽精灵的邂逅。</textarea>
+                </div>
+                
+                <div class="flex justify-end">
+                  <button type="button" class="bg-white border border-neutral-200 hover:bg-neutral-50 text-neutral-600 font-medium py-2 px-4 rounded-lg mr-3 transition-colors">
+                    取消
+                  </button>
+                  <button type="button" class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-4 rounded-lg shadow-sm transition-colors">
+                    保存修改
+                  </button>
+                </div>
+              </form>
+            </div>
+            
+            <!-- 观鸟统计 -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+              <h3 class="text-xl font-semibold text-neutral-700 mb-4">观鸟统计</h3>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 月度观鸟记录图表 -->
+                <div>
+                  <h4 class="text-sm font-medium text-neutral-700 mb-3">月度观鸟记录</h4>
+                  <div class="h-60">
+                    <canvas id="monthlyChart"></canvas>
+                  </div>
+                </div>
+                
+                <!-- 鸟类种类分布 -->
+                <div>
+                  <h4 class="text-sm font-medium text-neutral-700 mb-3">鸟类种类分布</h4>
+                  <div class="h-60">
+                    <canvas id="speciesChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- 收藏的鸟类 -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+              <h3 class="text-xl font-semibold text-neutral-700 mb-4">我的收藏</h3>
+              
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <!-- 收藏卡片 1 -->
+                <div class="bg-neutral-50 rounded-lg overflow-hidden flex items-center card-hover">
+                  <div class="w-16 h-16 overflow-hidden flex-shrink-0">
+                    <img src="https://picsum.photos/id/65/100/100" alt="红嘴蓝鹊" class="w-full h-full object-cover">
+                  </div>
+                  <div class="p-2 flex-grow">
+                    <h4 class="font-medium text-neutral-700 text-sm truncate">红嘴蓝鹊</h4>
+                    <p class="text-xs text-neutral-500 mt-1">鸦科</p>
+                  </div>
+                  <button class="text-accent hover:text-accent/80 p-2 transition-colors">
+                    <i class="fa fa-heart"></i>
+                  </button>
+                </div>
+                
+                <!-- 收藏卡片 2 -->
+                <div class="bg-neutral-50 rounded-lg overflow-hidden flex items-center card-hover">
+                  <div class="w-16 h-16 overflow-hidden flex-shrink-0">
+                    <img src="https://picsum.photos/id/96/100/100" alt="戴胜" class="w-full h-full object-cover">
+                  </div>
+                  <div class="p-2 flex-grow">
+                    <h4 class="font-medium text-neutral-700 text-sm truncate">戴胜</h4>
+                    <p class="text-xs text-neutral-500 mt-1">佛法僧目</p>
+                  </div>
+                  <button class="text-accent hover:text-accent/80 p-2 transition-colors">
+                    <i class="fa fa-heart"></i>
+                  </button>
+                </div>
+                
+                <!-- 收藏卡片 3 -->
+                <div class="bg-neutral-50 rounded-lg overflow-hidden flex items-center card-hover">
+                  <div class="w-16 h-16 overflow-hidden flex-shrink-0">
+                    <img src="https://picsum.photos/id/62/100/100" alt="啄木鸟" class="w-full h-full object-cover">
+                  </div>
+                  <div class="p-2 flex-grow">
+                    <h4 class="font-medium text-neutral-700 text-sm truncate">啄木鸟</h4>
+                    <p class="text-xs text-neutral-500 mt-1">啄木鸟科</p>
+                  </div>
+                  <button class="text-accent hover:text-accent/80 p-2 transition-colors">
+                    <i class="fa fa-heart"></i>
+                  </button>
+                </div>
+                
+                <!-- 收藏卡片 4 -->
+                <div class="bg-neutral-50 rounded-lg overflow-hidden flex items-center card-hover">
+                  <div class="w-16 h-16 overflow-hidden flex-shrink-0">
+                    <img src="https://picsum.photos/id/54/100/100" alt="画眉" class="w-full h-full object-cover">
+                  </div>
+                  <div class="p-2 flex-grow">
+                    <h4 class="font-medium text-neutral-700 text-sm truncate">画眉</h4>
+                    <p class="text-xs text-neutral-500 mt-1">画眉科</p>
+                  </div>
+                  <button class="text-accent hover:text-accent/80 p-2 transition-colors">
+                    <i class="fa fa-heart"></i>
+                  </button>
+                </div>
+                
+                <!-- 收藏卡片 5 -->
+                <div class="bg-neutral-50 rounded-lg overflow-hidden flex items-center card-hover">
+                  <div class="w-16 h-16 overflow-hidden flex-shrink-0">
+                    <img src="https://picsum.photos/id/65/100/100" alt="黄鹂" class="w-full h-full object-cover">
+                  </div>
+                  <div class="p-2 flex-grow">
+                    <h4 class="font-medium text-neutral-700 text-sm truncate">黄鹂</h4>
+                    <p class="text-xs text-neutral-500 mt-1">黄鹂科</p>
+                  </div>
+                  <button class="text-accent hover:text-accent/80 p-2 transition-colors">
+                    <i class="fa fa-heart"></i>
+                  </button>
+                </div>
+                
+                <!-- 收藏卡片 6 -->
+                <div class="bg-neutral-50 rounded-lg overflow-hidden flex items-center card-hover">
+                  <div class="w-16 h-16 overflow-hidden flex-shrink-0">
+                    <img src="https://picsum.photos/id/100/100/100" alt="白鹭" class="w-full h-full object-cover">
+                  </div>
+                  <div class="p-2 flex-grow">
+                    <h4 class="font-medium text-neutral-700 text-sm truncate">白鹭</h4>
+                    <p class="text-xs text-neutral-500 mt-1">鹭科</p>
+                  </div>
+                  <button class="text-accent hover:text-accent/80 p-2 transition-colors">
+                    <i class="fa fa-heart"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部导航栏（移动端） -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white shadow-lg md:hidden z-40">
+    <div class="grid grid-cols-4 h-16">
+      <a href="#birdwatching" class="flex flex-col items-center justify-center text-primary">
+        <i class="fa fa-binoculars text-lg"></i>
+        <span class="text-xs mt-1">观鸟</span>
+      </a>
+      <a href="#bird-library" class="flex flex-col items-center justify-center text-neutral-400 hover:text-primary transition-colors">
+        <i class="fa fa-book text-lg"></i>
+        <span class="text-xs mt-1">鸟库</span>
+      </a>
+      <a href="#activities" class="flex flex-col items-center justify-center text-neutral-400 hover:text-primary transition-colors">
+        <i class="fa fa-calendar text-lg"></i>
+        <span class="text-xs mt-1">活动</span>
+      </a>
+      <a href="#profile" class="flex flex-col items-center justify-center text-neutral-400 hover:text-primary transition-colors">
+        <i class="fa fa-user-o text-lg"></i>
+        <span class="text-xs mt-1">我的</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- JavaScript -->
+  <script>
+    // 移动端菜单切换
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    
+    menuToggle.addEventListener('click', () => {
+      if (mobileMenu.classList.contains('h-0')) {
+        mobileMenu.classList.remove('h-0');
+        mobileMenu.classList.add('h-auto');
+        menuToggle.innerHTML = '<i class="fa fa-times text-xl"></i>';
+      } else {
+        mobileMenu.classList.add('h-0');
+        mobileMenu.classList.remove('h-auto');
+        menuToggle.innerHTML = '<i class="fa fa-bars text-xl"></i>';
+      }
+    });
+    
+    // 导航栏滚动效果
+    const navbar = document.getElementById('navbar');
+    
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 10) {
+        navbar.classList.add('py-2', 'shadow');
+        navbar.classList.remove('py-3');
+      } else {
+        navbar.classList.add('py-3');
+        navbar.classList.remove('py-2', 'shadow');
+      }
+    });
+    
+    // 平滑滚动
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        const targetId = this.getAttribute('href');
+        const targetElement = document.querySelector(targetId);
+        
+        if (targetElement) {
+          window.scrollTo({
+            top: targetElement.offsetTop - 80,
+            behavior: 'smooth'
+          });
+          
+          // 关闭移动端菜单
+          if (!mobileMenu.classList.contains('h-0')) {
+            mobileMenu.classList.add('h-0');
+            mobileMenu.classList.remove('h-auto');
+            menuToggle.innerHTML = '<i class="fa fa-bars text-xl"></i>';
+          }
+          
+          // 更新导航栏活跃状态
+          document.querySelectorAll('.nav-link').forEach(link => {
+            link.classList.remove('text-primary');
+            link.classList.add('text-neutral-500');
+          });
+          
+          document.querySelectorAll(`a[href="${targetId}"]`).forEach(link => {
+            link.classList.remove('text-neutral-500');
+            link.classList.add('text-primary');
+          });
+        }
+      });
+    });
+    
+    // 初始化图表
+    window.addEventListener('load', function() {
+      // 月度观鸟记录图表
+      const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+      const monthlyChart = new Chart(monthlyCtx, {
+        type: 'line',
+        data: {
+          labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
+          datasets: [{
+            label: '观鸟次数',
+            data: [3, 5, 8, 12, 15, 20],
+            borderColor: '#165DFF',
+            backgroundColor: 'rgba(22, 93, 255, 0.1)',
+            tension: 0.4,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: {
+                display: true,
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              }
+            }
+          }
+        }
+      });
+      
+      // 鸟类种类分布图表
+      const speciesCtx = document.getElementById('speciesChart').getContext('2d');
+      const speciesChart = new Chart(speciesCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['鸣禽', '猛禽', '水鸟', '攀禽', '陆禽'],
+          datasets: [{
+            data: [42, 12, 18, 8, 6],
+            backgroundColor: [
+              '#165DFF',
+              '#36B37E',
+              '#FF5630',
+              '#FFAB00',
+              '#6554C0'
+            ],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 12,
+                padding: 15
+              }
+            }
+          },
+          cutout: '70%'
+        }
+      });
+    });
+  </script>
+</body>
+</html>
